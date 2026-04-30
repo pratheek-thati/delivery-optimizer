@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LogiSmart — Professional Delivery Load Optimizer</title>
+  <meta name="description" content="Advanced logistics optimization using 0/1 Knapsack DP. Maximize profit based on age and weight." />
+  <link rel="stylesheet" href="style_final.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-content">
+      <div class="header-left">
+        <div class="logo-area">
+          <span class="logo-icon">🚚</span>
+          <div class="logo-text">
+            <h1>LogiSmart</h1>
+            <p>Advanced Optimization Engine</p>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="status-pill">
+          <span class="pulse-icon"></span>
+          System Operational
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-container">
+    <div class="dashboard-grid">
+      
+      <div class="input-column">
+        <!-- Add Package Form -->
+        <section class="panel animate-in">
+          <div class="panel-header">
+            <span class="header-icon">📥</span>
+            <h2>Inbound Package Registration</h2>
+          </div>
+          <div class="form-container">
+            <div class="form-row">
+              <div class="form-group full">
+                <label for="pkg-name">Package Identifier</label>
+                <input type="text" id="pkg-name" placeholder="e.g. Industrial Motor A1" maxlength="50" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="pkg-weight">Weight (kg)</label>
+                <input type="number" id="pkg-weight" placeholder="1-999" min="1" max="999" required />
+              </div>
+              <div class="form-group">
+                <label for="pkg-profit">Base Profit (₹)</label>
+                <input type="number" id="pkg-profit" placeholder="1-999" min="1" max="999" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="pkg-age">Age (Days)</label>
+                <input type="number" id="pkg-age" placeholder="e.g. 5" min="1" max="999" required />
+              </div>
+            </div>
+            <button class="btn btn-primary" id="add-pkg-btn">
+              <span class="btn-icon">➕</span> Add to Inventory
+            </button>
+          </div>
+        </section>
+
+        <!-- Truck Capacity -->
+        <section class="panel animate-in" style="animation-delay: 0.1s;">
+          <div class="panel-header">
+            <span class="header-icon">🚛</span>
+            <h2>Fleet Configuration</h2>
+          </div>
+          <div class="capacity-config">
+            <div class="form-group">
+              <label for="truck-capacity">Truck Load Capacity (kg)</label>
+              <div class="capacity-input-wrap">
+                <input type="number" id="truck-capacity" value="30" min="1" max="999" required />
+                <span class="unit-label">kg</span>
+              </div>
+            </div>
+            <button class="btn btn-optimize" id="optimize-btn">
+              Run Optimization Engine →
+            </button>
+          </div>
+        </section>
+
+        <!-- History Dashboard -->
+        <section class="panel history-panel animate-in" style="animation-delay: 0.2s;">
+          <div class="panel-header">
+            <span class="header-icon">📜</span>
+            <h2>Optimization History</h2>
+          </div>
+          <div id="history-list" class="history-container">
+            <p class="empty-msg">No previous runs recorded.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="display-column">
+        <!-- Inventory Table -->
+        <section class="panel inventory-panel animate-in">
+          <div class="panel-header">
+            <div class="header-left-group">
+              <span class="header-icon">📋</span>
+              <h2>Current Godown Inventory</h2>
+            </div>
+            <div class="header-right-group" style="display:flex; align-items:center; gap:1rem;">
+              <button id="clear-inv-btn" class="btn-text-only" title="Clear all packages">🗑 Clear All</button>
+              <span id="pkg-count" class="count-badge">0 Packages</span>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table id="inventory-table">
+              <thead>
+                <tr>
+                  <th>Package Details</th>
+                  <th>Weight</th>
+                  <th>Base Profit</th>
+                  <th>Age (Days)</th>
+                  <th>Recommendation</th>
+                  <th>Adjusted Value</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="packages-tbody">
+                <!-- Rows injected here -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Results (Initially Hidden) -->
+        <div id="result-section" class="hidden">
+          <div class="result-header-row">
+            <button class="btn btn-secondary back-btn-top" id="back-btn">
+               ← Back to Inventory
+            </button>
+            <div class="result-section-title-wrap">
+              <span class="header-icon">📊</span>
+              <h2>Optimization Result</h2>
+            </div>
+          </div>
+          
+          <div class="metrics-grid">
+            <div class="metric-card animate-in">
+              <div class="metric-icon weight">⚖</div>
+              <div class="metric-info">
+                <span class="metric-label">Payload Utilization</span>
+                <h3 id="total-weight">0 kg</h3>
+                <div class="progress-container">
+                  <div id="weight-progress" class="progress-bar"></div>
+                </div>
+              </div>
+            </div>
+            <div class="metric-card animate-in" style="animation-delay: 0.1s;">
+              <div class="metric-icon profit">💰</div>
+              <div class="metric-info">
+                <span class="metric-label">Total Optimization Value</span>
+                <h3 id="total-profit">₹0</h3>
+                <p id="profit-comparison" class="sub-metric">Comparing DP vs Greedy</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="results-layout-horizontal">
+            <div class="panel result-panel animate-in">
+              <div class="panel-header">
+                <span class="header-icon success">✅</span>
+                <h2>Optimal Load Plan</h2>
+              </div>
+              <div id="selected-cards" class="cards-stack"></div>
+            </div>
+            <div class="panel result-panel animate-in">
+              <div class="panel-header">
+                <span class="header-icon warning">📦</span>
+                <h2>Stored in Godown</h2>
+              </div>
+              <div id="skipped-list" class="cards-stack"></div>
+            </div>
+          </div>
+
+          <section class="panel animate-in">
+            <div class="panel-header">
+              <span class="header-icon">🧮</span>
+              <h2>Optimization Insights (DP Table)</h2>
+            </div>
+            <div id="dp-table-wrapper" class="table-responsive dp-table-container"></div>
+            <div id="greedy-box" class="greedy-comparison"></div>
+          </section>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="toast-container" class="toast-container"></div>
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="loader"></div>
+    <p>Calculating Optimal Load...</p>
+  </div>
+
+  <script src="dp.js"></script>
+  <script src="app_final.js"></script>
+</body>
+</html>
